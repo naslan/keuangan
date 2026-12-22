@@ -44,6 +44,11 @@ h2{font-size:15px;font-weight:700;margin:24px 0 10px}
 .item .m span{color:var(--mut);font-size:12px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .item .a{font-weight:700;white-space:nowrap}
 .item.in .a{color:var(--in)}.item.out .a{color:var(--out)}
+.day{background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px}
+.day summary{display:flex;justify-content:space-between;gap:8px;cursor:pointer;font-weight:600}
+.day summary b{color:var(--out);white-space:nowrap}
+.day .r{display:flex;justify-content:space-between;font-size:13px;margin-top:6px;color:var(--mut)}
+.day .r.in{color:var(--in)}
 .x{border:0;background:none;color:var(--mut);font-size:20px;padding:4px 6px}
 .empty{color:var(--mut);text-align:center;padding:22px 8px;border:1px dashed var(--line);border-radius:14px}
 .fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--acc);color:var(--acct);border:0;border-radius:28px;padding:14px 22px;font:700 15px "Plus Jakarta Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.25)}
@@ -89,6 +94,8 @@ input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:
   </section>
   <button class="ghost" id="rekapBtn">Rekap bulanan untuk printer termal</button>
   <div id="rinci"></div>
+  <h2>Rekap Harian</h2>
+  <div id="harian"></div>
   <h2>Transaksi</h2>
   <div id="list"></div>
 </main>
@@ -125,7 +132,7 @@ input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:
 <pre id="struk"></pre>
 
 <script>
-var KAT={in:["Gaji","Tunjangan","Lain-Lain"],out:["KPR","Kartu Kredit","BBM","Listrik","Air","Internet","Data Mobile","Sumbangan","Kopi","Shopee","Utang","Lain-Lain"]};
+var KAT={in:["Gaji","Tunjangan","Lain-Lain"],out:["KPR","Kartu Kredit","BBM","Listrik","Air","Internet","Data Mobile","Sumbangan","Kopi","Shopee","Utang","Makan","IndoAlfa","Lain-Lain"]};
 var KEY="catatan-keuangan-v1",data=[],tipe="out",cur=new Date();cur.setDate(1);
 try{data=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){data=[]}
 function simpan(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}}
@@ -146,6 +153,17 @@ function buildStruk(ti,to,s,per){
   var a=Math.max(s,0);
   L.push(pad(" Keinginan 20%",num(a*0.2)),pad(" Investasi 30%",num(a*0.3)),ln,ctr("Dicetak "+new Date().toLocaleDateString("id-ID")),"","");
   return L.join("\n")}
+function harian(rows){
+  var h={},urut=[];
+  rows.forEach(function(x){
+    if(!h[x.tgl]){h[x.tgl]={in:0,out:0,per:{}};urut.push(x.tgl)}
+    var d=h[x.tgl],q=x.tipe+"|"+x.kat;d[x.tipe]+=x.jml;d.per[q]=(d.per[q]||0)+x.jml});
+  return urut.map(function(t,i){
+    var d=h[t],nama=new Date(t+"T00:00:00").toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"short"}),b="";
+    ["in","out"].forEach(function(tp){KAT[tp].forEach(function(c){var v=d.per[tp+"|"+c];
+      if(v)b+='<div class="r '+tp+'"><span>'+c+'</span><span>'+(tp==="in"?"+":"")+rp(v)+'</span></div>'})});
+    return '<details class="day"'+(i===0?" open":"")+'><summary><span>'+nama+'</span><b>Keluar '+rp(d.out)+'</b></summary>'+b+'</details>'}).join("")
+    ||'<div class="empty">Belum ada rekap harian bulan ini.</div>'}
 function render(){
   var k=ym(cur);
   $("bulan").textContent=cur.toLocaleDateString("id-ID",{month:"long",year:"numeric"});
@@ -161,6 +179,7 @@ function render(){
     KAT.out.filter(function(c){return per["out|"+c]}).sort(function(a,b){return per["out|"+b]-per["out|"+a]}).forEach(function(c){
       var v=per["out|"+c];h+='<div class="bar"><div class="r"><span>'+c+'</span><b>'+rp(v)+' · '+Math.round(v/to*100)+'%</b></div><div class="t"><i style="width:'+(v/to*100)+'%"></i></div></div>'})}
   $("rinci").innerHTML=h;
+  $("harian").innerHTML=harian(rows);
   $("list").innerHTML=rows.length?rows.map(function(x){
     var d=new Date(x.tgl+"T00:00:00").toLocaleDateString("id-ID",{day:"numeric",month:"short"});
     return '<div class="item '+x.tipe+'"><div class="dot">'+(x.tipe==="in"?"+":"−")+'</div><div class="m"><b>'+esc(x.kat)+'</b><span>'+d+(x.cat?" · "+esc(x.cat):"")+'</span></div><div class="a">'+rp(x.jml)+'</div><button class="x" data-id="'+x.id+'" aria-label="Hapus">×</button></div>'}).join("")
