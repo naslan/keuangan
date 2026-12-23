@@ -74,6 +74,11 @@ input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:
 #struk{display:none;font:12px/1.35 "Courier New",monospace;white-space:pre;color:#000;background:#fff;margin:0}
 .pv{background:#fff;color:#000;padding:12px;border-radius:8px;overflow-x:auto;font:12px/1.35 "Courier New",monospace;white-space:pre;border:1px solid var(--line);margin-bottom:4px}
 @media print{html,body{background:#fff}main,.fab,dialog{display:none!important}#struk{display:block}}
+dialog.apung{position:fixed;margin:0;padding:0;box-sizing:border-box;max-width:none;max-height:none;min-width:240px;min-height:180px;border-radius:16px;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.45)}
+dialog.apung[open]{display:flex;flex-direction:column}
+dialog.apung h2{margin:0;padding:16px;cursor:move;touch-action:none;user-select:none}
+.apung .isi{flex:1;overflow:auto;padding:0 16px 40px}
+.apung .grip{position:absolute;right:0;bottom:0;width:40px;height:40px;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 55%,var(--mut) 55% 62%,transparent 62% 72%,var(--mut) 72% 79%,transparent 79%)}
 </style>
 </head>
 <body>
@@ -298,6 +303,22 @@ $("salin").onclick=function(){
   try{navigator.clipboard.writeText(t).then(ok,fb)}catch(e){fb()}};
 setTipe("out");render();
 try{if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")}catch(e){}
+["idlg","odlg","kdlg"].forEach(function(id){
+  var d=$(id),h=d.querySelector("h2"),isi=document.createElement("div"),g=document.createElement("div");
+  d.className="apung";isi.className="isi";g.className="grip";
+  while(h.nextSibling)isi.appendChild(h.nextSibling);d.appendChild(isi);d.appendChild(g);
+  function batas(v,min,max){return Math.max(min,Math.min(v,max))}
+  function tarik(el,ubah){el.onpointerdown=function(e){
+    var r=d.getBoundingClientRect(),x=e.clientX,y=e.clientY;el.setPointerCapture(e.pointerId);
+    el.onpointermove=function(m){ubah(r,m.clientX-x,m.clientY-y)};
+    el.onpointerup=el.onpointercancel=function(){el.onpointermove=null}}}
+  tarik(h,function(r,dx,dy){d.style.left=batas(r.left+dx,0,innerWidth-r.width)+"px";d.style.top=batas(r.top+dy,0,innerHeight-r.height)+"px"});
+  tarik(g,function(r,dx,dy){d.style.width=batas(r.width+dx,240,innerWidth-r.left)+"px";d.style.height=batas(r.height+dy,180,innerHeight-r.top)+"px"});
+  var buka=d.showModal;
+  d.showModal=function(){buka.call(d);
+    var w=Math.min(360,innerWidth-24),t=Math.min(480,innerHeight-24);
+    d.style.width=w+"px";d.style.height=t+"px";d.style.left=(innerWidth-w)/2+"px";d.style.top=(innerHeight-t)/2+"px"};
+});
 </script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-var C="keuangan-v19",F=["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png"];
+var C="keuangan-v20",F=["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png"];
 self.addEventListener("install",function(e){e.waitUntil(caches.open(C).then(function(c){return c.addAll(F.map(function(u){return new Request(u,{cache:"reload"})}))}));self.skipWaiting()});
 self.addEventListener("activate",function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.filter(function(x){return x!==C}).map(function(x){return caches.delete(x)}))}).then(function(){return self.clients.claim()}))});
 // Ambil dari internet dulu; pakai simpanan hanya saat offline
