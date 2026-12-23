@@ -92,7 +92,7 @@ input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:
     </div>
     <div class="alloc">
       <div><span>Keinginan (20%)</span><b id="aKe">Rp0</b></div>
-      <div><span>Investasi (30%)</span><b id="aInv">Rp0</b></div>
+      <div id="invBox" role="button" tabindex="0" style="cursor:pointer"><span>Investasi (30%) ›</span><b id="aInv">Rp0</b></div>
     </div>
   </section>
   <h2>Saldo per Sumber Dana</h2>
@@ -138,6 +138,13 @@ input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:
   <button class="save" id="salin">Salin teks rekap</button>
   <div class="err" id="rmsg"></div>
   <button class="cancel" id="rtutup">Tutup</button>
+</dialog>
+<dialog id="idlg">
+  <h2 style="margin-top:0">Realisasi Investasi</h2>
+  <div class="akun"><span>Investasi (30%)</span><b id="iT"></b></div>
+  <div class="akun"><span>Realisasi (Reinvest)</span><b id="iR"></b></div>
+  <div class="akun"><span id="iL"></span><b id="iS"></b></div>
+  <button class="cancel" id="itutup">Tutup</button>
 </dialog>
 <pre id="struk"></pre>
 
@@ -240,6 +247,15 @@ $("list").onclick=function(e){var b=e.target.closest(".x");if(!b)return;
   data=data.filter(function(x){return String(x.id)!==b.dataset.id});simpan();render()};
 $("prev").onclick=function(){cur=new Date(cur.getFullYear(),cur.getMonth()-1,1);render()};
 $("next").onclick=function(){cur=new Date(cur.getFullYear(),cur.getMonth()+1,1);render()};
+$("invBox").onclick=function(){
+  var k=ym(cur),t=0,n=0;
+  data.forEach(function(x){if(x.tgl.slice(0,7)!==k)return;
+    if(x.tipe==="in")t+=x.jml*0.3;else if(x.tipe==="out"&&x.kat==="Reinvest")n+=x.jml});
+  var s=Math.round(t)-n;$("iT").textContent=rp(t);$("iR").textContent=rp(n);
+  $("iL").textContent=s<0?"Melebihi target":"Sisa belum diinvestasikan";$("iS").textContent=rp(Math.abs(s));
+  $("idlg").showModal()};
+$("invBox").onkeydown=function(e){if(e.key==="Enter")this.onclick()};
+$("itutup").onclick=function(){$("idlg").close()};
 $("rekapBtn").onclick=function(){$("rmsg").textContent="";$("rdlg").showModal()};
 $("rtutup").onclick=function(){$("rdlg").close()};
 $("w58").onclick=function(){W=32;$("w58").className="on";$("w80").className="";render()};
