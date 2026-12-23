@@ -142,12 +142,12 @@ input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:
 <pre id="struk"></pre>
 
 <script>
-var KAT={in:["Gaji","Tunjangan","RDN","Lembur","Perjalanan Dinas","Lain-Lain"],out:["KPR","Kartu Kredit","BBM","Listrik","Air","Internet","Data Mobile","Sumbangan","Kopi","Shopee","Utang","Makan","IndoAlfa","Warung","Parkir","Tarik Tunai","Lain-Lain"]};
+var KAT={in:["Gaji","Tunjangan","RDN","Lembur","Perjalanan Dinas","Dividen","Lain-Lain"],out:["KPR","Kartu Kredit","BBM","Listrik","Air","Internet","Data Mobile","Sumbangan","Kopi","Shopee","Utang","Makan","IndoAlfa","Warung","Parkir","Tarik Tunai","Lain-Lain"]};
 var AKUN=["Bank","Tunai","Dompet Digital"],SEMUA=AKUN.concat("RDN");
 function saldoAkun(k){var b={};SEMUA.forEach(function(a){b[a]=0});
   data.forEach(function(x){if(x.tgl.slice(0,7)>k)return;
     var B=function(a){return a in b?a:"Bank"};
-    if(x.tipe==="move"){b[B(x.dari)]-=x.jml;b[B(x.ke)]+=x.jml}else if(x.tipe==="in")b.Bank+=x.jml;else b[B(x.akun)]-=x.jml});
+    if(x.tipe==="move"){b[B(x.dari)]-=x.jml;b[B(x.ke)]+=x.jml}else if(x.tipe==="in")b[x.kat==="Dividen"?"RDN":"Bank"]+=x.jml;else b[B(x.akun)]-=x.jml});
   return b}
 function tanda(n){return (n<0?"−":"")+rp(Math.abs(n))}
 var KEY="catatan-keuangan-v1",data=[],tipe="out",cur=new Date();cur.setDate(1);
@@ -226,7 +226,7 @@ $("save").onclick=function(){
   if(!j){$("err").textContent="Isi jumlah lebih dari 0.";return}
   if(!$("tgl").value){$("err").textContent="Pilih tanggal.";return}
   var dari=$("dari").value,ke=$("ke").value;
-  if(tipe==="in")dari="Bank";
+  if(tipe==="in")dari=$("kat").value==="Dividen"?"RDN":"Bank";
   if(!dari){$("err").textContent="Pilih sumber dana.";return}
   if(tipe==="move"&&(!ke||ke===dari)){$("err").textContent="Pilih tujuan yang berbeda.";return}
   var x={id:Date.now(),tipe:tipe,jml:j,tgl:$("tgl").value,cat:$("cat").value.trim()};
