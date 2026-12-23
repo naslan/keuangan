@@ -142,7 +142,7 @@ input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:
 <pre id="struk"></pre>
 
 <script>
-var KAT={in:["Gaji","Tunjangan","RDN","Lembur","Perjalanan Dinas","Dividen","Lain-Lain"],out:["KPR","Kartu Kredit","BBM","Listrik","Air","Internet","Data Mobile","Sumbangan","Kopi","Shopee","Utang","Makan","IndoAlfa","Warung","Parkir","Tarik Tunai","Lain-Lain"]};
+var KAT={in:["Gaji","Tunjangan","RDN","Lembur","Perjalanan Dinas","Dividen","Lain-Lain"],out:["KPR","Kartu Kredit","BBM","Listrik","Air","Internet","Data Mobile","Sumbangan","Kopi","Shopee","Utang","Makan","IndoAlfa","Warung","Parkir","Reinvest","Tarik Tunai","Lain-Lain"]};
 var AKUN=["Bank","Tunai","Dompet Digital"],SEMUA=AKUN.concat("RDN");
 function saldoAkun(k){var b={};SEMUA.forEach(function(a){b[a]=0});
   data.forEach(function(x){if(x.tgl.slice(0,7)>k)return;
@@ -212,7 +212,7 @@ function setTipe(t){tipe=t;var m=t==="move";
   $("boxKat").hidden=m;$("lDari").hidden=$("dari").hidden=t==="in";$("boxKe").hidden=!m;
   if(!m)$("kat").innerHTML=opsi(KAT[t].filter(function(c){return c!=="Tarik Tunai"&&c!=="RDN"}));
   $("lDari").textContent=m?"Dari":"Sumber dana";
-  $("dari").innerHTML='<option value="">Pilih…</option>'+opsi(m?SEMUA:AKUN);
+  $("dari").innerHTML='<option value="">Pilih…</option>'+opsi(SEMUA);
   $("ke").innerHTML='<option value="">Pilih…</option>'+opsi(SEMUA)}
 $("sIn").onclick=function(){setTipe("in")};$("sOut").onclick=function(){setTipe("out")};$("sMove").onclick=function(){setTipe("move")};
 $("add").onclick=function(){setTipe(tipe);$("jml").value="";$("cat").value="";$("err").textContent="";
