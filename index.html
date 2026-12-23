@@ -142,7 +142,7 @@ input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:
 <pre id="struk"></pre>
 
 <script>
-var KAT={in:["Gaji","Tunjangan","Lain-Lain"],out:["KPR","Kartu Kredit","BBM","Listrik","Air","Internet","Data Mobile","Sumbangan","Kopi","Shopee","Utang","Makan","IndoAlfa","Warung","Parkir","Tarik Tunai","Lain-Lain"]};
+var KAT={in:["Gaji","Tunjangan","RDN","Lembur","Perjalanan Dinas","Lain-Lain"],out:["KPR","Kartu Kredit","BBM","Listrik","Air","Internet","Data Mobile","Sumbangan","Kopi","Shopee","Utang","Makan","IndoAlfa","Warung","Parkir","Tarik Tunai","Lain-Lain"]};
 var AKUN=["Bank","Tunai","Dompet Digital"],NA="Belum ditentukan",SEMUA=AKUN.concat("RDN");
 function saldoAkun(k){var b={};SEMUA.concat(NA).forEach(function(a){b[a]=0});
   data.forEach(function(x){if(x.tgl.slice(0,7)>k)return;
