@@ -143,12 +143,12 @@ input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:
 
 <script>
 var KAT={in:["Gaji","Tunjangan","RDN","Lembur","Perjalanan Dinas","Lain-Lain"],out:["KPR","Kartu Kredit","BBM","Listrik","Air","Internet","Data Mobile","Sumbangan","Kopi","Shopee","Utang","Makan","IndoAlfa","Warung","Parkir","Tarik Tunai","Lain-Lain"]};
-var AKUN=["Bank","Tunai","Dompet Digital"],NA="Belum ditentukan",SEMUA=AKUN.concat("RDN");
-function saldoAkun(k){var b={};SEMUA.concat(NA).forEach(function(a){b[a]=0});
+var AKUN=["Bank","Tunai","Dompet Digital"],SEMUA=AKUN.concat("RDN");
+function saldoAkun(k){var b={};SEMUA.forEach(function(a){b[a]=0});
   data.forEach(function(x){if(x.tgl.slice(0,7)>k)return;
-    if(x.tipe==="move"){b[x.dari]-=x.jml;b[x.ke]+=x.jml}else b[x.akun||NA]+=(x.tipe==="in"?x.jml:-x.jml)});
+    var B=function(a){return a in b?a:"Bank"};
+    if(x.tipe==="move"){b[B(x.dari)]-=x.jml;b[B(x.ke)]+=x.jml}else if(x.tipe==="in")b.Bank+=x.jml;else b[B(x.akun)]-=x.jml});
   return b}
-function daftarAkun(b){return SEMUA.concat(b[NA]?[NA]:[])}
 function tanda(n){return (n<0?"−":"")+rp(Math.abs(n))}
 var KEY="catatan-keuangan-v1",data=[],tipe="out",cur=new Date();cur.setDate(1);
 try{data=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){data=[]}
@@ -168,7 +168,7 @@ function buildStruk(ti,to,s,per){
   KAT.out.forEach(function(c){var v=per["out|"+c];if(v)L.push(pad(" "+c,num(v)))});
   L.push(pad("Total",num(to)),ln,pad("SISA DANA",num(s)));
   var a=Math.max(s,0);
-  var sa=saldoAkun(ym(cur));daftarAkun(sa).forEach(function(c){L.push(pad(" "+c,num(sa[c])))});L.push(ln);
+  var sa=saldoAkun(ym(cur));SEMUA.forEach(function(c){L.push(pad(" "+c,num(sa[c])))});L.push(ln);
   L.push(pad(" Keinginan 20%",num(a*0.2)),pad(" Investasi 30%",num(a*0.3)),ln,ctr("Dicetak "+new Date().toLocaleDateString("id-ID")),"","");
   return L.join("\n")}
 function harian(rows){
@@ -193,7 +193,7 @@ function render(){
   $("tin").textContent=rp(ti);$("tout").textContent=rp(to);
   var s=ti-to;$("saldo").textContent=(s<0?"−":"")+rp(Math.abs(s));$("saldo").className="bal"+(s<0?" neg":"");
   var sisa=Math.max(s,0);$("aKe").textContent=rp(sisa*0.2);$("aInv").textContent=rp(sisa*0.3);
-  var sa=saldoAkun(k);$("akun").innerHTML=daftarAkun(sa).map(function(a){return '<div class="akun"><span>'+a+'</span><b'+(sa[a]<0?' class="neg"':"")+'>'+tanda(sa[a])+'</b></div>'}).join("");
+  var sa=saldoAkun(k);$("akun").innerHTML=SEMUA.map(function(a){return '<div class="akun"><span>'+a+'</span><b'+(sa[a]<0?' class="neg"':"")+'>'+tanda(sa[a])+'</b></div>'}).join("");
   var tx=buildStruk(ti,to,s,per);$("pv").textContent=tx;$("struk").textContent=tx;pg.textContent="@page{size:"+(W===32?58:80)+"mm auto;margin:2mm}";
   var h="";
   if(to>0){h+="<h2>Pengeluaran per kategori</h2>";
@@ -203,16 +203,16 @@ function render(){
   $("harian").innerHTML=harian(rows);
   $("list").innerHTML=rows.length?rows.map(function(x){
     var d=new Date(x.tgl+"T00:00:00").toLocaleDateString("id-ID",{day:"numeric",month:"short"});
-    return '<div class="item '+x.tipe+'"><div class="dot">'+(x.tipe==="in"?"+":x.tipe==="move"?"⇄":"−")+'</div><div class="m"><b>'+esc(x.tipe==="move"?x.dari+" → "+x.ke:x.kat)+'</b><span>'+d+(x.akun?" · "+esc(x.akun):"")+(x.cat?" · "+esc(x.cat):"")+'</span></div><div class="a">'+rp(x.jml)+'</div><button class="x" data-id="'+x.id+'" aria-label="Hapus">×</button></div>'}).join("")
+    return '<div class="item '+x.tipe+'"><div class="dot">'+(x.tipe==="in"?"+":x.tipe==="move"?"⇄":"−")+'</div><div class="m"><b>'+esc(x.tipe==="move"?x.dari+" → "+x.ke:x.kat)+'</b><span>'+d+(x.akun&&x.tipe==="out"?" · "+esc(x.akun):"")+(x.cat?" · "+esc(x.cat):"")+'</span></div><div class="a">'+rp(x.jml)+'</div><button class="x" data-id="'+x.id+'" aria-label="Hapus">×</button></div>'}).join("")
     :'<div class="empty">Belum ada catatan bulan ini. Ketuk “+ Catat” untuk menambah pemasukan atau pengeluaran.</div>';
 }
 function opsi(l){return l.map(function(c){return "<option>"+c+"</option>"}).join("")}
 function setTipe(t){tipe=t;var m=t==="move";
   $("sIn").className=t==="in"?"on":"";$("sOut").className=t==="out"?"on":"";$("sMove").className=m?"on":"";
-  $("boxKat").hidden=m;$("boxKe").hidden=!m;
+  $("boxKat").hidden=m;$("lDari").hidden=$("dari").hidden=t==="in";$("boxKe").hidden=!m;
   if(!m)$("kat").innerHTML=opsi(KAT[t].filter(function(c){return c!=="Tarik Tunai"}));
-  $("lDari").textContent=t==="in"?"Masuk ke":m?"Dari":"Sumber dana";
-  $("dari").innerHTML='<option value="">Pilih…</option>'+opsi(m?daftarAkun(saldoAkun("9999-12")):AKUN);
+  $("lDari").textContent=m?"Dari":"Sumber dana";
+  $("dari").innerHTML='<option value="">Pilih…</option>'+opsi(m?SEMUA:AKUN);
   $("ke").innerHTML='<option value="">Pilih…</option>'+opsi(SEMUA)}
 $("sIn").onclick=function(){setTipe("in")};$("sOut").onclick=function(){setTipe("out")};$("sMove").onclick=function(){setTipe("move")};
 $("add").onclick=function(){setTipe(tipe);$("jml").value="";$("cat").value="";$("err").textContent="";
@@ -226,6 +226,7 @@ $("save").onclick=function(){
   if(!j){$("err").textContent="Isi jumlah lebih dari 0.";return}
   if(!$("tgl").value){$("err").textContent="Pilih tanggal.";return}
   var dari=$("dari").value,ke=$("ke").value;
+  if(tipe==="in")dari="Bank";
   if(!dari){$("err").textContent="Pilih sumber dana.";return}
   if(tipe==="move"&&(!ke||ke===dari)){$("err").textContent="Pilih tujuan yang berbeda.";return}
   var x={id:Date.now(),tipe:tipe,jml:j,tgl:$("tgl").value,cat:$("cat").value.trim()};
