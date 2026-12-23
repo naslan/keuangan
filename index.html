@@ -88,10 +88,10 @@ input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:
     <div class="bal" id="saldo">Rp0</div>
     <div class="two">
       <div class="pill in"><span>Pemasukan</span><b id="tin">Rp0</b></div>
-      <div class="pill out"><span>Pengeluaran</span><b id="tout">Rp0</b></div>
+      <div class="pill out" id="outBox" role="button" tabindex="0" style="cursor:pointer"><span>Pengeluaran ›</span><b id="tout">Rp0</b></div>
     </div>
     <div class="alloc">
-      <div><span>Keinginan (20%)</span><b id="aKe">Rp0</b></div>
+      <div id="inginBox" role="button" tabindex="0" style="cursor:pointer"><span>Keinginan (20%) ›</span><b id="aKe">Rp0</b></div>
       <div id="invBox" role="button" tabindex="0" style="cursor:pointer"><span>Investasi (30%) ›</span><b id="aInv">Rp0</b></div>
     </div>
   </section>
@@ -145,6 +145,16 @@ input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:
   <div class="akun"><span>Realisasi (Reinvest)</span><b id="iR"></b></div>
   <div class="akun"><span id="iL"></span><b id="iS"></b></div>
   <button class="cancel" id="itutup">Tutup</button>
+</dialog>
+<dialog id="odlg">
+  <h2 style="margin-top:0">Rekap Pengeluaran Rutin</h2>
+  <div id="oisi"></div>
+  <button class="cancel" id="otutup">Tutup</button>
+</dialog>
+<dialog id="kdlg">
+  <h2 style="margin-top:0">Realisasi Keinginan</h2>
+  <div id="kisi"></div>
+  <button class="cancel" id="ktutup">Tutup</button>
 </dialog>
 <pre id="struk"></pre>
 
@@ -256,6 +266,26 @@ $("invBox").onclick=function(){
   $("idlg").showModal()};
 $("invBox").onkeydown=function(e){if(e.key==="Enter")this.onclick()};
 $("itutup").onclick=function(){$("idlg").close()};
+$("outBox").onclick=function(){
+  var k=ym(cur),R=["KPR","BBM","Listrik","Air","Internet","Data Mobile"],per={},t=0,semua=0;
+  data.forEach(function(x){if(x.tipe!=="out"||x.tgl.slice(0,7)!==k)return;semua+=x.jml;per[x.kat]=(per[x.kat]||0)+x.jml});
+  function baris(l,v){return '<div class="akun"><span>'+l+'</span><b>'+rp(v)+'</b></div>'}
+  var h=R.map(function(c){t+=per[c]||0;return baris(c,per[c]||0)}).join("");
+  $("oisi").innerHTML=h+baris("<b>Total rutin</b>",t)+baris("Pengeluaran lainnya",semua-t)+baris("Total pengeluaran",semua);
+  $("odlg").showModal()};
+$("outBox").onkeydown=function(e){if(e.key==="Enter")this.onclick()};
+$("otutup").onclick=function(){$("odlg").close()};
+$("inginBox").onclick=function(){
+  var k=ym(cur),bukan=["KPR","BBM","Listrik","Air","Internet","Data Mobile","Reinvest"],per={},t=0,n=0;
+  data.forEach(function(x){if(x.tgl.slice(0,7)!==k)return;
+    if(x.tipe==="in")t+=x.jml*0.2;else if(x.tipe==="out"&&bukan.indexOf(x.kat)<0){per[x.kat]=(per[x.kat]||0)+x.jml;n+=x.jml}});
+  function baris(l,v){return '<div class="akun"><span>'+l+'</span><b>'+rp(v)+'</b></div>'}
+  var s=Math.round(t)-n;
+  $("kisi").innerHTML=baris("<b>Keinginan (20%)</b>",t)+Object.keys(per).sort(function(a,b){return per[b]-per[a]}).map(function(c){return baris(esc(c),per[c])}).join("")
+    +baris("<b>Total realisasi</b>",n)+baris(s<0?"Melebihi batas":"Sisa",Math.abs(s));
+  $("kdlg").showModal()};
+$("inginBox").onkeydown=function(e){if(e.key==="Enter")this.onclick()};
+$("ktutup").onclick=function(){$("kdlg").close()};
 $("rekapBtn").onclick=function(){$("rmsg").textContent="";$("rdlg").showModal()};
 $("rtutup").onclick=function(){$("rdlg").close()};
 $("w58").onclick=function(){W=32;$("w58").className="on";$("w80").className="";render()};
