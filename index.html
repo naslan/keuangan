@@ -147,7 +147,7 @@ input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:
   <button class="cancel" id="itutup">Tutup</button>
 </dialog>
 <dialog id="odlg">
-  <h2 style="margin-top:0">Rekap Pengeluaran Rutin</h2>
+  <h2 style="margin-top:0">Rekap Kebutuhan</h2>
   <div id="oisi"></div>
   <button class="cancel" id="otutup">Tutup</button>
 </dialog>
@@ -159,7 +159,7 @@ input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:
 <pre id="struk"></pre>
 
 <script>
-var KAT={in:["Gaji","Tunjangan","RDN","Lembur","Perjalanan Dinas","Dividen","Lain-Lain"],out:["KPR","Kartu Kredit","BBM","Listrik","Air","Internet","Data Mobile","Sumbangan","Kopi","Shopee","Utang","Makan","IndoAlfa","Warung","Parkir","Reinvest","Tarik Tunai","Lain-Lain"]};
+var KAT={in:["Gaji","Tunjangan","RDN","Lembur","Perjalanan Dinas","Dividen","Lain-Lain"],out:["KPR","Kartu Kredit","BBM","Listrik","Air","Internet","Data Mobile","Sumbangan","Kopi","Shopee","Utang","Makan","IndoAlfa","Warung","Parkir","Hobby","Bengkel","Reinvest","Tarik Tunai","Lain-Lain"]};
 var AKUN=["Bank","Tunai","Dompet Digital"],SEMUA=AKUN.concat("RDN");
 function saldoAkun(k){var b={};SEMUA.forEach(function(a){b[a]=0});
   data.forEach(function(x){if(x.tgl.slice(0,7)>k)return;
@@ -267,16 +267,16 @@ $("invBox").onclick=function(){
 $("invBox").onkeydown=function(e){if(e.key==="Enter")this.onclick()};
 $("itutup").onclick=function(){$("idlg").close()};
 $("outBox").onclick=function(){
-  var k=ym(cur),R=["KPR","BBM","Listrik","Air","Internet","Data Mobile"],per={},t=0,semua=0;
+  var k=ym(cur),R=["KPR","BBM","Listrik","Air","Internet","Data Mobile","Bengkel"],per={},t=0,semua=0;
   data.forEach(function(x){if(x.tipe!=="out"||x.tgl.slice(0,7)!==k)return;semua+=x.jml;per[x.kat]=(per[x.kat]||0)+x.jml});
   function baris(l,v){return '<div class="akun"><span>'+l+'</span><b>'+rp(v)+'</b></div>'}
   var h=R.map(function(c){t+=per[c]||0;return baris(c,per[c]||0)}).join("");
-  $("oisi").innerHTML=h+baris("<b>Total rutin</b>",t)+baris("Pengeluaran lainnya",semua-t)+baris("Total pengeluaran",semua);
+  $("oisi").innerHTML=h+baris("<b>Total kebutuhan</b>",t)+baris("Pengeluaran lainnya",semua-t)+baris("Total pengeluaran",semua);
   $("odlg").showModal()};
 $("outBox").onkeydown=function(e){if(e.key==="Enter")this.onclick()};
 $("otutup").onclick=function(){$("odlg").close()};
 $("inginBox").onclick=function(){
-  var k=ym(cur),bukan=["KPR","BBM","Listrik","Air","Internet","Data Mobile","Reinvest"],per={},t=0,n=0;
+  var k=ym(cur),bukan=["KPR","BBM","Listrik","Air","Internet","Data Mobile","Reinvest","Lain-Lain","Bengkel"],per={},t=0,n=0;
   data.forEach(function(x){if(x.tgl.slice(0,7)!==k)return;
     if(x.tipe==="in")t+=x.jml*0.2;else if(x.tipe==="out"&&bukan.indexOf(x.kat)<0){per[x.kat]=(per[x.kat]||0)+x.jml;n+=x.jml}});
   function baris(l,v){return '<div class="akun"><span>'+l+'</span><b>'+rp(v)+'</b></div>'}
