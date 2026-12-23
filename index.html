@@ -167,7 +167,7 @@ function buildStruk(ti,to,s,per){
   L.push(pad("Total",num(ti)),ln,"PENGELUARAN");
   KAT.out.forEach(function(c){var v=per["out|"+c];if(v)L.push(pad(" "+c,num(v)))});
   L.push(pad("Total",num(to)),ln,pad("SISA DANA",num(s)));
-  var a=Math.max(s,0);
+  var a=ti;
   var sa=saldoAkun(ym(cur));SEMUA.forEach(function(c){L.push(pad(" "+c,num(sa[c])))});L.push(ln);
   L.push(pad(" Keinginan 20%",num(a*0.2)),pad(" Investasi 30%",num(a*0.3)),ln,ctr("Dicetak "+new Date().toLocaleDateString("id-ID")),"","");
   return L.join("\n")}
@@ -192,7 +192,7 @@ function render(){
   rows.forEach(function(x){if(x.tipe==="move")return;if(x.tipe==="in")ti+=x.jml;else to+=x.jml;var q=x.tipe+"|"+x.kat;per[q]=(per[q]||0)+x.jml});
   $("tin").textContent=rp(ti);$("tout").textContent=rp(to);
   var s=saldoAkun(k).Bank;$("saldo").textContent=(s<0?"−":"")+rp(Math.abs(s));$("saldo").className="bal"+(s<0?" neg":"");
-  var sisa=Math.max(s,0);$("aKe").textContent=rp(sisa*0.2);$("aInv").textContent=rp(sisa*0.3);
+  $("aKe").textContent=rp(ti*0.2);$("aInv").textContent=rp(ti*0.3);
   var sa=saldoAkun(k);$("akun").innerHTML=SEMUA.map(function(a){return '<div class="akun"><span>'+a+'</span><b'+(sa[a]<0?' class="neg"':"")+'>'+tanda(sa[a])+'</b></div>'}).join("");
   var tx=buildStruk(ti,to,s,per);$("pv").textContent=tx;$("struk").textContent=tx;pg.textContent="@page{size:"+(W===32?58:80)+"mm auto;margin:2mm}";
   var h="";
