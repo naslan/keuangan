@@ -1,4 +1,6 @@
-var C="keuangan-v14",F=["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png"];
-self.addEventListener("install",function(e){e.waitUntil(caches.open(C).then(function(c){return c.addAll(F)}));self.skipWaiting()});
-self.addEventListener("activate",function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.filter(function(x){return x!==C}).map(function(x){return caches.delete(x)}))}))});
-self.addEventListener("fetch",function(e){if(e.request.method!=="GET")return;e.respondWith(caches.match(e.request).then(function(r){return r||fetch(e.request)}))});
+var C="keuangan-v15",F=["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png"];
+self.addEventListener("install",function(e){e.waitUntil(caches.open(C).then(function(c){return c.addAll(F.map(function(u){return new Request(u,{cache:"reload"})}))}));self.skipWaiting()});
+self.addEventListener("activate",function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.filter(function(x){return x!==C}).map(function(x){return caches.delete(x)}))}).then(function(){return self.clients.claim()}))});
+// Ambil dari internet dulu; pakai simpanan hanya saat offline
+self.addEventListener("fetch",function(e){if(e.request.method!=="GET")return;
+  e.respondWith(fetch(e.request,{cache:"no-cache"}).then(function(r){if(r.ok){var s=r.clone();caches.open(C).then(function(c){c.put(e.request,s)})}return r}).catch(function(){return caches.match(e.request)}))});
