@@ -77,7 +77,7 @@ input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:
 dialog.apung{position:fixed;margin:0;padding:0;box-sizing:border-box;max-width:none;max-height:none;min-width:240px;min-height:180px;border-radius:16px;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.45)}
 dialog.apung[open]{display:flex;flex-direction:column}
 dialog.apung h2{margin:0;padding:16px;cursor:move;touch-action:none;user-select:none}
-.apung .isi{flex:1;overflow:auto;padding:0 16px 40px}
+.apung .isi{flex:1;overflow:auto;padding:0 16px 8px}
 .apung .grip{position:absolute;right:0;bottom:0;width:40px;height:40px;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 55%,var(--mut) 55% 62%,transparent 62% 72%,var(--mut) 72% 79%,transparent 79%)}
 </style>
 </head>
@@ -104,10 +104,8 @@ dialog.apung h2{margin:0;padding:16px;cursor:move;touch-action:none;user-select:
   <div class="day" id="akun"></div>
   <button class="ghost" id="rekapBtn">Rekap bulanan untuk printer termal</button>
   <div id="rinci"></div>
-  <h2>Rekap Harian</h2>
-  <div id="harian"></div>
-  <h2>Transaksi</h2>
-  <div id="list"></div>
+  <button class="ghost" id="harianBtn">Rekap Harian ›</button>
+  <button class="ghost" id="listBtn">Transaksi ›</button>
 </main>
 <button class="fab" id="add">+ Catat</button>
 
@@ -160,6 +158,16 @@ dialog.apung h2{margin:0;padding:16px;cursor:move;touch-action:none;user-select:
   <h2 style="margin-top:0">Realisasi Keinginan</h2>
   <div id="kisi"></div>
   <button class="cancel" id="ktutup">Tutup</button>
+</dialog>
+<dialog id="hdlg">
+  <h2 style="margin-top:0">Rekap Harian</h2>
+  <div id="harian"></div>
+  <button class="cancel" id="htutup">Tutup</button>
+</dialog>
+<dialog id="tdlg">
+  <h2 style="margin-top:0">Transaksi</h2>
+  <div id="list"></div>
+  <button class="cancel" id="ttutup">Tutup</button>
 </dialog>
 <pre id="struk"></pre>
 
@@ -291,6 +299,8 @@ $("inginBox").onclick=function(){
   $("kdlg").showModal()};
 $("inginBox").onkeydown=function(e){if(e.key==="Enter")this.onclick()};
 $("ktutup").onclick=function(){$("kdlg").close()};
+$("harianBtn").onclick=function(){$("hdlg").showModal()};$("htutup").onclick=function(){$("hdlg").close()};
+$("listBtn").onclick=function(){$("tdlg").showModal()};$("ttutup").onclick=function(){$("tdlg").close()};
 $("rekapBtn").onclick=function(){$("rmsg").textContent="";$("rdlg").showModal()};
 $("rtutup").onclick=function(){$("rdlg").close()};
 $("w58").onclick=function(){W=32;$("w58").className="on";$("w80").className="";render()};
@@ -303,7 +313,7 @@ $("salin").onclick=function(){
   try{navigator.clipboard.writeText(t).then(ok,fb)}catch(e){fb()}};
 setTipe("out");render();
 try{if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")}catch(e){}
-["idlg","odlg","kdlg"].forEach(function(id){
+["idlg","odlg","kdlg","hdlg","tdlg"].forEach(function(id){
   var d=$(id),h=d.querySelector("h2"),isi=document.createElement("div"),g=document.createElement("div");
   d.className="apung";isi.className="isi";g.className="grip";
   while(h.nextSibling)isi.appendChild(h.nextSibling);d.appendChild(isi);d.appendChild(g);
@@ -316,7 +326,7 @@ try{if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")}ca
   tarik(g,function(r,dx,dy){d.style.width=batas(r.width+dx,240,innerWidth-r.left)+"px";d.style.height=batas(r.height+dy,180,innerHeight-r.top)+"px"});
   var buka=d.showModal;
   d.showModal=function(){buka.call(d);
-    var w=Math.min(360,innerWidth-24),t=Math.min(480,innerHeight-24);
+    var w=Math.min(360,innerWidth-24),t=Math.min(id==="hdlg"||id==="tdlg"?480:228,innerHeight-24);
     d.style.width=w+"px";d.style.height=t+"px";d.style.left=(innerWidth-w)/2+"px";d.style.top=(innerHeight-t)/2+"px"};
 });
 </script>
