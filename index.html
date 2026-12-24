@@ -92,7 +92,7 @@ dialog.apung h2{margin:0;padding:16px;cursor:move;touch-action:none;user-select:
     <div class="lbl">Sisa Dana</div>
     <div class="bal" id="saldo">Rp0</div>
     <div class="two">
-      <div class="pill in"><span>Pemasukan</span><b id="tin">Rp0</b></div>
+      <div class="pill in" id="inBox" role="button" tabindex="0" style="cursor:pointer"><span>Pemasukan ›</span><b id="tin">Rp0</b></div>
       <div class="pill out" id="outBox" role="button" tabindex="0" style="cursor:pointer"><span>Pengeluaran ›</span><b id="tout">Rp0</b></div>
     </div>
     <div class="alloc">
@@ -147,27 +147,26 @@ dialog.apung h2{margin:0;padding:16px;cursor:move;touch-action:none;user-select:
   <div class="akun"><span>Investasi (30%)</span><b id="iT"></b></div>
   <div class="akun"><span>Realisasi (Reinvest)</span><b id="iR"></b></div>
   <div class="akun"><span id="iL"></span><b id="iS"></b></div>
-  <button class="cancel" id="itutup">Tutup</button>
 </dialog>
 <dialog id="odlg">
   <h2 style="margin-top:0">Rekap Kebutuhan</h2>
   <div id="oisi"></div>
-  <button class="cancel" id="otutup">Tutup</button>
 </dialog>
 <dialog id="kdlg">
   <h2 style="margin-top:0">Realisasi Keinginan</h2>
   <div id="kisi"></div>
-  <button class="cancel" id="ktutup">Tutup</button>
 </dialog>
 <dialog id="hdlg">
   <h2 style="margin-top:0">Rekap Harian</h2>
   <div id="harian"></div>
-  <button class="cancel" id="htutup">Tutup</button>
 </dialog>
 <dialog id="tdlg">
   <h2 style="margin-top:0">Transaksi</h2>
   <div id="list"></div>
-  <button class="cancel" id="ttutup">Tutup</button>
+</dialog>
+<dialog id="pdlg">
+  <h2 style="margin-top:0">Rekap Pemasukan</h2>
+  <div id="pisi"></div>
 </dialog>
 <pre id="struk"></pre>
 
@@ -278,7 +277,6 @@ $("invBox").onclick=function(){
   $("iL").textContent=s<0?"Melebihi target":"Sisa belum diinvestasikan";$("iS").textContent=rp(Math.abs(s));
   $("idlg").showModal()};
 $("invBox").onkeydown=function(e){if(e.key==="Enter")this.onclick()};
-$("itutup").onclick=function(){$("idlg").close()};
 $("outBox").onclick=function(){
   var k=ym(cur),R=["KPR","BBM","Listrik","Air","Internet","Data Mobile","Bengkel"],per={},t=0,semua=0;
   data.forEach(function(x){if(x.tipe!=="out"||x.tgl.slice(0,7)!==k)return;semua+=x.jml;per[x.kat]=(per[x.kat]||0)+x.jml});
@@ -287,7 +285,6 @@ $("outBox").onclick=function(){
   $("oisi").innerHTML=h+baris("<b>Total kebutuhan</b>",t)+baris("Pengeluaran lainnya",semua-t)+baris("Total pengeluaran",semua);
   $("odlg").showModal()};
 $("outBox").onkeydown=function(e){if(e.key==="Enter")this.onclick()};
-$("otutup").onclick=function(){$("odlg").close()};
 $("inginBox").onclick=function(){
   var k=ym(cur),bukan=["KPR","BBM","Listrik","Air","Internet","Data Mobile","Reinvest","Lain-Lain","Bengkel"],per={},t=0,n=0;
   data.forEach(function(x){if(x.tgl.slice(0,7)!==k)return;
@@ -298,9 +295,13 @@ $("inginBox").onclick=function(){
     +baris("<b>Total realisasi</b>",n)+baris(s<0?"Melebihi batas":"Sisa",Math.abs(s));
   $("kdlg").showModal()};
 $("inginBox").onkeydown=function(e){if(e.key==="Enter")this.onclick()};
-$("ktutup").onclick=function(){$("kdlg").close()};
-$("harianBtn").onclick=function(){$("hdlg").showModal()};$("htutup").onclick=function(){$("hdlg").close()};
-$("listBtn").onclick=function(){$("tdlg").showModal()};$("ttutup").onclick=function(){$("tdlg").close()};
+$("harianBtn").onclick=function(){$("hdlg").showModal()};$("listBtn").onclick=function(){$("tdlg").showModal()};$("inBox").onclick=function(){
+  var k=ym(cur),per={},t=0;
+  data.forEach(function(x){if(x.tipe!=="in"||x.tgl.slice(0,7)!==k)return;per[x.kat]=(per[x.kat]||0)+x.jml;t+=x.jml});
+  function baris(l,v){return '<div class="akun"><span>'+l+'</span><b>'+rp(v)+'</b></div>'}
+  $("pisi").innerHTML=Object.keys(per).sort(function(a,b){return per[b]-per[a]}).map(function(c){return baris(esc(c),per[c])}).join("")+baris("<b>Total pemasukan</b>",t);
+  $("pdlg").showModal()};
+$("inBox").onkeydown=function(e){if(e.key==="Enter")this.onclick()};
 $("rekapBtn").onclick=function(){$("rmsg").textContent="";$("rdlg").showModal()};
 $("rtutup").onclick=function(){$("rdlg").close()};
 $("w58").onclick=function(){W=32;$("w58").className="on";$("w80").className="";render()};
@@ -313,7 +314,7 @@ $("salin").onclick=function(){
   try{navigator.clipboard.writeText(t).then(ok,fb)}catch(e){fb()}};
 setTipe("out");render();
 try{if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")}catch(e){}
-["idlg","odlg","kdlg","hdlg","tdlg"].forEach(function(id){
+["idlg","odlg","kdlg","hdlg","tdlg","pdlg"].forEach(function(id){
   var d=$(id),h=d.querySelector("h2"),isi=document.createElement("div"),g=document.createElement("div");
   d.className="apung";isi.className="isi";g.className="grip";
   while(h.nextSibling)isi.appendChild(h.nextSibling);d.appendChild(isi);d.appendChild(g);
@@ -324,6 +325,10 @@ try{if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")}ca
     el.onpointerup=el.onpointercancel=function(){el.onpointermove=null}}}
   tarik(h,function(r,dx,dy){d.style.left=batas(r.left+dx,0,innerWidth-r.width)+"px";d.style.top=batas(r.top+dy,0,innerHeight-r.height)+"px"});
   tarik(g,function(r,dx,dy){d.style.width=batas(r.width+dx,240,innerWidth-r.left)+"px";d.style.height=batas(r.height+dy,180,innerHeight-r.top)+"px"});
+  var luar=false;
+  function diLuar(e){var r=d.getBoundingClientRect();return e.target===d&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)}
+  d.onpointerdown=function(e){luar=diLuar(e)};
+  d.onclick=function(e){if(luar&&diLuar(e))d.close();luar=false};
   var buka=d.showModal;
   d.showModal=function(){buka.call(d);
     var w=Math.min(360,innerWidth-24),t=Math.min(id==="hdlg"||id==="tdlg"?480:228,innerHeight-24);
