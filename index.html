@@ -79,9 +79,13 @@ dialog.apung[open]{display:flex;flex-direction:column}
 dialog.apung h2{margin:0;padding:16px;cursor:move;touch-action:none;user-select:none}
 .apung .isi{flex:1;overflow:auto;padding:0 16px 8px}
 .apung .grip{position:absolute;right:0;bottom:0;width:40px;height:40px;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 55%,var(--mut) 55% 62%,transparent 62% 72%,var(--mut) 72% 79%,transparent 79%)}
+#mata{float:right;width:44px;height:36px;margin:-8px -8px 0 0;padding:0;border:0;background:none;color:inherit;opacity:.75;cursor:pointer}
+.sembunyi :is(#saldo,.pill b,.alloc b,#akun b,#rinci b){position:relative;white-space:nowrap;-webkit-text-fill-color:transparent}
+.sembunyi :is(#saldo,.pill b,.alloc b,#akun b,#rinci b)::after{content:"Rp ••••••";position:absolute;left:0;top:0;-webkit-text-fill-color:currentColor}
+.sembunyi :is(#akun b,#rinci b)::after{left:auto;right:0}
 </style>
 </head>
-<body>
+<body class="sembunyi">
 <main>
   <div class="nav">
     <button id="prev" aria-label="Bulan sebelumnya">‹</button>
@@ -89,6 +93,7 @@ dialog.apung h2{margin:0;padding:16px;cursor:move;touch-action:none;user-select:
     <button id="next" aria-label="Bulan berikutnya">›</button>
   </div>
   <section class="sum">
+    <button type="button" id="mata"></button>
     <div class="lbl">Sisa Dana</div>
     <div class="bal" id="saldo">Rp0</div>
     <div class="two">
@@ -334,6 +339,12 @@ try{if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")}ca
     var w=Math.min(360,innerWidth-24),t=Math.min(id==="hdlg"||id==="tdlg"?480:228,innerHeight-24);
     d.style.width=w+"px";d.style.height=t+"px";d.style.left=(innerWidth-w)/2+"px";d.style.top=(innerHeight-t)/2+"px"};
 });
+function gambarMata(){var t=document.body.className==="sembunyi";
+  $("mata").setAttribute("aria-label",t?"Tampilkan angka":"Sembunyikan angka");
+  $("mata").innerHTML='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'+(t?'<path d="M4 4l16 16"/>':'')+'</svg>'}
+$("mata").onclick=function(){document.body.className=document.body.className?"":"sembunyi";gambarMata()};
+document.addEventListener("visibilitychange",function(){if(document.hidden){document.body.className="sembunyi";gambarMata()}});
+gambarMata();
 </script>
 </body>
 </html>
