@@ -220,6 +220,8 @@ dialog::backdrop{background:rgba(8,12,30,.35);-webkit-backdrop-filter:blur(4px);
 <script>
 var KAT={in:["Gaji","Tunjangan","RDN","Lembur","Perjalanan Dinas","Dividen","Lain-Lain"],out:["KPR","Kartu Kredit","BBM","Listrik","Air","Internet","Data Mobile","Sumbangan","Kopi","Shopee","Utang","Makan","IndoAlfa","Warung","Parkir","Hobby","Bengkel","Reinvest","Tarik Tunai","Lain-Lain"]};
 var AKUN=["Bank","Tunai","Dompet Digital"],SEMUA=AKUN.concat("RDN");
+function dasar(k){var t=0;data.forEach(function(x){if(x.tgl.slice(0,7)!==k)return;
+    if(x.tipe==="in"||x.dari==="Koreksi")t+=x.jml;else if(x.ke==="Koreksi")t-=x.jml});return Math.max(t,0)}
 function saldoAkun(k){var b={};SEMUA.forEach(function(a){b[a]=0});b.Koreksi=0;
   data.forEach(function(x){if(x.tgl.slice(0,7)>k)return;
     var B=function(a){return a in b?a:"Bank"};
@@ -243,7 +245,7 @@ function buildStruk(ti,to,s,per){
   L.push(pad("Total",num(ti)),ln,"PENGELUARAN");
   KAT.out.forEach(function(c){var v=per["out|"+c];if(v)L.push(pad(" "+c,num(v)))});
   L.push(pad("Total",num(to)),ln,pad("SISA DANA",num(s)));
-  var a=ti;
+  var a=dasar(ym(cur));
   var sa=saldoAkun(ym(cur));SEMUA.forEach(function(c){L.push(pad(" "+c,num(sa[c])))});L.push(ln);
   L.push(pad(" Keinginan 20%",num(a*0.2)),pad(" Investasi 30%",num(a*0.3)),ln,ctr("Dicetak "+new Date().toLocaleDateString("id-ID")),"","");
   return L.join("\n")}
@@ -268,7 +270,7 @@ function render(){
   rows.forEach(function(x){if(x.tipe==="move")return;if(x.tipe==="in")ti+=x.jml;else to+=x.jml;var q=x.tipe+"|"+x.kat;per[q]=(per[q]||0)+x.jml});
   $("tin").textContent=rp(ti);$("tout").textContent=rp(to);
   var s=saldoAkun(k).Bank;$("saldo").textContent=(s<0?"−":"")+rp(Math.abs(s));$("saldo").className="bal"+(s<0?" neg":"");
-  $("aKe").textContent=rp(ti*0.2);$("aInv").textContent=rp(ti*0.3);
+  $("aKe").textContent=rp(dasar(k)*0.2);$("aInv").textContent=rp(dasar(k)*0.3);
   var sa=saldoAkun(k);$("akun").innerHTML=SEMUA.map(function(a){return '<div class="akun"><span>'+a+'</span><b'+(sa[a]<0?' class="neg"':"")+'>'+tanda(sa[a])+'</b></div>'}).join("");
   var tx=buildStruk(ti,to,s,per);$("pv").textContent=tx;$("struk").textContent=tx;pg.textContent="@page{size:"+(W===32?58:80)+"mm auto;margin:2mm}";
   var h="";
@@ -319,8 +321,8 @@ $("next").onclick=function(){cur=new Date(cur.getFullYear(),cur.getMonth()+1,1);
 $("invBox").onclick=function(){
   var k=ym(cur),t=0,n=0;
   data.forEach(function(x){if(x.tgl.slice(0,7)!==k)return;
-    if(x.tipe==="in")t+=x.jml*0.3;else if(x.tipe==="out"&&x.kat==="Reinvest")n+=x.jml});
-  var s=Math.round(t)-n;$("iT").textContent=rp(t);$("iR").textContent=rp(n);
+    if(x.tipe==="out"&&x.kat==="Reinvest")n+=x.jml});
+  t=dasar(k)*0.3;var s=Math.round(t)-n;$("iT").textContent=rp(t);$("iR").textContent=rp(n);
   $("iL").textContent=s<0?"Melebihi target":"Sisa belum diinvestasikan";$("iS").textContent=rp(Math.abs(s));
   $("idlg").showModal()};
 $("invBox").onkeydown=function(e){if(e.key==="Enter")this.onclick()};
@@ -335,9 +337,9 @@ $("outBox").onkeydown=function(e){if(e.key==="Enter")this.onclick()};
 $("inginBox").onclick=function(){
   var k=ym(cur),bukan=["KPR","BBM","Listrik","Air","Internet","Data Mobile","Reinvest","Lain-Lain","Bengkel"],per={},t=0,n=0;
   data.forEach(function(x){if(x.tgl.slice(0,7)!==k)return;
-    if(x.tipe==="in")t+=x.jml*0.2;else if(x.tipe==="out"&&bukan.indexOf(x.kat)<0){per[x.kat]=(per[x.kat]||0)+x.jml;n+=x.jml}});
+    if(x.tipe==="out"&&bukan.indexOf(x.kat)<0){per[x.kat]=(per[x.kat]||0)+x.jml;n+=x.jml}});
   function baris(l,v){return '<div class="akun"><span>'+l+'</span><b>'+rp(v)+'</b></div>'}
-  var s=Math.round(t)-n;
+  t=dasar(k)*0.2;var s=Math.round(t)-n;
   $("kisi").innerHTML=baris("<b>Keinginan (20%)</b>",t)+Object.keys(per).sort(function(a,b){return per[b]-per[a]}).map(function(c){return baris(esc(c),per[c])}).join("")
     +baris("<b>Total realisasi</b>",n)+baris(s<0?"Melebihi batas":"Sisa",Math.abs(s));
   $("kdlg").showModal()};
