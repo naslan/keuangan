@@ -80,9 +80,51 @@ dialog.apung h2{margin:0;padding:16px;cursor:move;touch-action:none;user-select:
 .apung .isi{flex:1;overflow:auto;padding:0 16px 8px}
 .apung .grip{position:absolute;right:0;bottom:0;width:40px;height:40px;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 55%,var(--mut) 55% 62%,transparent 62% 72%,var(--mut) 72% 79%,transparent 79%)}
 #mata{float:right;width:44px;height:36px;margin:-8px -8px 0 0;padding:0;border:0;background:none;color:inherit;opacity:.75;cursor:pointer}
-.sembunyi :is(#saldo,.pill b,.alloc b,#akun b,#rinci b){position:relative;white-space:nowrap;-webkit-text-fill-color:transparent}
-.sembunyi :is(#saldo,.pill b,.alloc b,#akun b,#rinci b)::after{content:"Rp ••••••";position:absolute;left:0;top:0;-webkit-text-fill-color:currentColor}
-.sembunyi :is(#akun b,#rinci b)::after{left:auto;right:0}
+.sembunyi :is(#saldo,.pill b,.alloc b){position:relative;white-space:nowrap;-webkit-text-fill-color:transparent}
+.sembunyi :is(#saldo,.pill b,.alloc b)::after{content:"Rp ••••••";position:absolute;left:0;top:0;-webkit-text-fill-color:currentColor}
+/* warna-warni: semua latar cukup gelap untuk teks putih */
+.sum{background:linear-gradient(135deg,#4338ca,#6d28d9);border-color:transparent;color:#fff}
+.sum .lbl,.sum .alloc span,.sum .pill span{color:#fff;opacity:1}
+.sum .bal,.sum .pill b,.sum .alloc b{color:#fff}
+.sum .pill.in{background:#047857}.sum .pill.out{background:#b91c1c}
+.sum #inginBox{background:#b45309;border-color:transparent}.sum #invBox{background:#0f766e;border-color:transparent}
+#akun{background:none;border:0;padding:0}
+#akun .akun{color:#fff;border:0;border-radius:12px;padding:12px 14px;margin-bottom:8px;background:#1d4ed8}
+#akun .akun:nth-child(2){background:#047857}#akun .akun:nth-child(3){background:#be185d}#akun .akun:nth-child(4){background:#6d28d9}
+#akun .akun b,#akun .akun b.neg{color:#fff}
+#rekapBtn,#harianBtn,#listBtn{color:#fff;border-color:transparent;font-weight:700}
+#rekapBtn{background:#0f766e}#harianBtn{background:#b45309}#listBtn{background:#be185d}
+.fab{background:linear-gradient(135deg,#1d4ed8,#6d28d9);color:#fff}
+#rinci .bar:nth-of-type(6n+1) i{background:#ef4444}#rinci .bar:nth-of-type(6n+2) i{background:#f59e0b}#rinci .bar:nth-of-type(6n+3) i{background:#10b981}
+#rinci .bar:nth-of-type(6n+4) i{background:#3b82f6}#rinci .bar:nth-of-type(6n+5) i{background:#8b5cf6}#rinci .bar:nth-of-type(6n) i{background:#ec4899}
+dialog.apung h2{background:linear-gradient(135deg,#1d4ed8,#6d28d9);color:#fff}
+dialog.apung .isi{padding-top:6px}
+/* gaya kaca (liquid glass) */
+:root{--kaca:rgba(255,255,255,.55);--tepi:rgba(255,255,255,.75);--lembar:rgba(248,250,255,.82);
+  --latar:radial-gradient(circle at 10% 8%,#a5b4fc 0,transparent 42%),radial-gradient(circle at 92% 28%,#f9a8d4 0,transparent 40%),radial-gradient(circle at 15% 72%,#67e8f9 0,transparent 42%),radial-gradient(circle at 85% 92%,#c4b5fd 0,transparent 45%),#eef2fb}
+@media (prefers-color-scheme:dark){:root{--kaca:rgba(255,255,255,.09);--tepi:rgba(255,255,255,.2);--lembar:rgba(24,30,52,.8);
+  --latar:radial-gradient(circle at 10% 8%,#3730a3 0,transparent 45%),radial-gradient(circle at 92% 28%,#831843 0,transparent 42%),radial-gradient(circle at 15% 72%,#155e75 0,transparent 45%),radial-gradient(circle at 85% 92%,#4c1d95 0,transparent 48%),#0b0f1e}}
+body{background:transparent}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--latar)}
+.sum,.pill,.alloc>div,#akun .akun,#rekapBtn,#harianBtn,#listBtn,.fab,.nav button,#rinci .bar,.item,.day:not(#akun),.empty,dialog{
+  -webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);
+  border:1px solid var(--tepi);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 24px rgba(15,23,60,.18)}
+.sum{border-radius:28px;background:linear-gradient(135deg,rgba(67,56,202,.82),rgba(109,40,217,.74));border-color:rgba(255,255,255,.35)}
+.sum .pill.in{background:rgba(4,120,87,.88)}.sum .pill.out{background:rgba(185,28,28,.88)}
+.sum #inginBox{background:rgba(160,72,6,.9);border-color:rgba(255,255,255,.3)}.sum #invBox{background:rgba(15,118,110,.9);border-color:rgba(255,255,255,.3)}
+.pill,.alloc>div{border-radius:18px}
+#akun{box-shadow:none}
+#akun .akun{border-radius:18px;border:1px solid rgba(255,255,255,.35);background:rgba(29,78,216,.84)}
+#akun .akun:nth-child(2){background:rgba(4,120,87,.88)}#akun .akun:nth-child(3){background:rgba(190,24,93,.86)}#akun .akun:nth-child(4){background:rgba(109,40,217,.84)}
+#rekapBtn,#harianBtn,#listBtn{border-radius:999px;border-color:rgba(255,255,255,.35)}
+#rekapBtn{background:rgba(15,118,110,.9)}#harianBtn{background:rgba(160,72,6,.9)}#listBtn{background:rgba(190,24,93,.86)}
+.fab{background:linear-gradient(135deg,rgba(29,78,216,.88),rgba(109,40,217,.84))}
+.nav button,#rinci .bar,.item,.day:not(#akun),.empty{background:var(--kaca)}
+#rinci .bar{border-radius:16px;padding:10px 12px}
+dialog{background:var(--lembar);border-radius:28px}
+dialog.apung{border-radius:28px}
+dialog.apung h2{background:linear-gradient(135deg,rgba(29,78,216,.88),rgba(109,40,217,.84))}
+dialog::backdrop{background:rgba(8,12,30,.35);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 </style>
 </head>
 <body class="sembunyi">
