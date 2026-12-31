@@ -220,7 +220,7 @@ dialog::backdrop{background:rgba(8,12,30,.35);-webkit-backdrop-filter:blur(4px);
 <script>
 var KAT={in:["Gaji","Tunjangan","RDN","Lembur","Perjalanan Dinas","Dividen","Lain-Lain"],out:["KPR","Kartu Kredit","BBM","Listrik","Air","Internet","Data Mobile","Sumbangan","Kopi","Shopee","Utang","Makan","IndoAlfa","Warung","Parkir","Hobby","Bengkel","Reinvest","Tarik Tunai","Lain-Lain"]};
 var AKUN=["Bank","Tunai","Dompet Digital"],SEMUA=AKUN.concat("RDN");
-function dasar(k){var t=0;data.forEach(function(x){if(x.tgl.slice(0,7)!==k)return;
+function dasar(k){var p=k.split("-"),t=saldoAkun(ym(new Date(+p[0],p[1]-2,1))).Bank;data.forEach(function(x){if(x.tgl.slice(0,7)!==k)return;
     if(x.tipe==="in"||x.dari==="Koreksi")t+=x.jml;else if(x.ke==="Koreksi")t-=x.jml});return Math.max(t,0)}
 function saldoAkun(k){var b={};SEMUA.forEach(function(a){b[a]=0});b.Koreksi=0;
   data.forEach(function(x){if(x.tgl.slice(0,7)>k)return;
