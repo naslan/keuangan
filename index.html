@@ -220,7 +220,7 @@ dialog::backdrop{background:rgba(8,12,30,.35);-webkit-backdrop-filter:blur(4px);
 <script>
 var KAT={in:["Gaji","Tunjangan","RDN","Lembur","Perjalanan Dinas","Dividen","Lain-Lain"],out:["KPR","Kartu Kredit","BBM","Listrik","Air","Internet","Data Mobile","Sumbangan","Kopi","Shopee","Utang","Makan","IndoAlfa","Warung","Parkir","Hobby","Bengkel","Reinvest","Tarik Tunai","Lain-Lain"]};
 var AKUN=["Bank","Tunai","Dompet Digital"],SEMUA=AKUN.concat("RDN");
-function saldoAkun(k){var b={};SEMUA.forEach(function(a){b[a]=0});
+function saldoAkun(k){var b={};SEMUA.forEach(function(a){b[a]=0});b.Koreksi=0;
   data.forEach(function(x){if(x.tgl.slice(0,7)>k)return;
     var B=function(a){return a in b?a:"Bank"};
     if(x.tipe==="move"){b[B(x.dari)]-=x.jml;b[B(x.ke)]+=x.jml}else if(x.tipe==="in")b[x.kat==="Dividen"?"RDN":"Bank"]+=x.jml;else b[B(x.akun)]-=x.jml});
@@ -387,6 +387,17 @@ function gambarMata(){var t=document.body.className==="sembunyi";
 $("mata").onclick=function(){document.body.className=document.body.className?"":"sembunyi";gambarMata()};
 document.addEventListener("visibilitychange",function(){if(document.hidden){document.body.className="sembunyi";gambarMata()}});
 gambarMata();
+$("saldo").style.cursor="pointer";
+$("saldo").onclick=function(){
+  var k=ym(cur),v=prompt("Sisa Dana (saldo Bank) yang sebenarnya:");
+  if(v===null)return;
+  var baru=Number(v.replace(/[^0-9]/g,""));
+  if(!/[0-9]/.test(v))return;
+  var selisih=baru-saldoAkun(k).Bank;if(!selisih)return;
+  var n=new Date(),hari=n.getFullYear()+"-"+String(n.getMonth()+1).padStart(2,"0")+"-"+String(n.getDate()).padStart(2,"0");
+  data.push({id:Date.now(),tipe:"move",jml:Math.abs(selisih),tgl:hari.slice(0,7)===k?hari:k+"-01",cat:"Penyesuaian saldo",
+    dari:selisih>0?"Koreksi":"Bank",ke:selisih>0?"Bank":"Koreksi"});
+  simpan();render()};
 </script>
 </body>
 </html>
