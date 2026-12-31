@@ -125,9 +125,13 @@ dialog{background:var(--lembar);border-radius:28px}
 dialog.apung{border-radius:28px}
 dialog.apung h2{background:linear-gradient(135deg,rgba(29,78,216,.88),rgba(109,40,217,.84))}
 dialog::backdrop{background:rgba(8,12,30,.35);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+#kepala{display:flex;align-items:center;justify-content:center;gap:10px;padding:calc(12px + env(safe-area-inset-top,0px)) 0 4px;font-size:18px}
+#kepala img{border-radius:12px;box-shadow:0 4px 12px rgba(0,0,0,.3)}
+.cadang{display:flex;gap:8px}.cadang button{flex:1}
 </style>
 </head>
 <body class="sembunyi">
+<div id="kepala"><img src="logo-192.png" alt="" width="40" height="40"><b>Catatan Keuangan</b></div>
 <main>
   <div class="nav">
     <button id="prev" aria-label="Bulan sebelumnya">‹</button>
@@ -153,6 +157,8 @@ dialog::backdrop{background:rgba(8,12,30,.35);-webkit-backdrop-filter:blur(4px);
   <div id="rinci"></div>
   <button class="ghost" id="harianBtn">Rekap Harian ›</button>
   <button class="ghost" id="listBtn">Transaksi ›</button>
+  <div class="cadang"><button type="button" class="ghost" id="ekspor">⬇ Ekspor data</button><button type="button" class="ghost" id="impor">⬆ Impor data</button></div>
+  <input type="file" id="berkas" accept=".json,application/json" hidden>
 </main>
 <button class="fab" id="add">+ Catat</button>
 
@@ -220,6 +226,8 @@ dialog::backdrop{background:rgba(8,12,30,.35);-webkit-backdrop-filter:blur(4px);
 <script>
 var KAT={in:["Gaji","Tunjangan","RDN","Lembur","Perjalanan Dinas","Dividen","Lain-Lain"],out:["KPR","Kartu Kredit","BBM","Listrik","Air","Internet","Data Mobile","Sumbangan","Kopi","Shopee","Utang","Makan","IndoAlfa","Warung","Parkir","Hobby","Bengkel","Reinvest","Tarik Tunai","Lain-Lain"]};
 var AKUN=["Bank","Tunai","Dompet Digital"],SEMUA=AKUN.concat("RDN");
+var NB="keuangan-nama-bank",namaBank="Bank Mandiri";try{namaBank=localStorage.getItem(NB)||namaBank}catch(e){}
+function nm(a){return a==="Bank"?namaBank:a}
 function dasar(k){var p=k.split("-"),t=saldoAkun(ym(new Date(+p[0],p[1]-2,1))).Bank;data.forEach(function(x){if(x.tgl.slice(0,7)!==k)return;
     if(x.tipe==="in"||x.dari==="Koreksi")t+=x.jml;else if(x.ke==="Koreksi")t-=x.jml});return Math.max(t,0)}
 function saldoAkun(k){var b={};SEMUA.forEach(function(a){b[a]=0});b.Koreksi=0;
@@ -246,7 +254,7 @@ function buildStruk(ti,to,s,per){
   KAT.out.forEach(function(c){var v=per["out|"+c];if(v)L.push(pad(" "+c,num(v)))});
   L.push(pad("Total",num(to)),ln,pad("SISA DANA",num(s)));
   var a=dasar(ym(cur));
-  var sa=saldoAkun(ym(cur));SEMUA.forEach(function(c){L.push(pad(" "+c,num(sa[c])))});L.push(ln);
+  var sa=saldoAkun(ym(cur));SEMUA.forEach(function(c){L.push(pad(" "+nm(c),num(sa[c])))});L.push(ln);
   L.push(pad(" Keinginan 20%",num(a*0.2)),pad(" Investasi 30%",num(a*0.3)),ln,ctr("Dicetak "+new Date().toLocaleDateString("id-ID")),"","");
   return L.join("\n")}
 function harian(rows){
@@ -271,7 +279,7 @@ function render(){
   $("tin").textContent=rp(ti);$("tout").textContent=rp(to);
   var s=saldoAkun(k).Bank;$("saldo").textContent=(s<0?"−":"")+rp(Math.abs(s));$("saldo").className="bal"+(s<0?" neg":"");
   $("aKe").textContent=rp(dasar(k)*0.2);$("aInv").textContent=rp(dasar(k)*0.3);
-  var sa=saldoAkun(k);$("akun").innerHTML=SEMUA.map(function(a){return '<div class="akun"><span>'+a+'</span><b'+(sa[a]<0?' class="neg"':"")+'>'+tanda(sa[a])+'</b></div>'}).join("");
+  var sa=saldoAkun(k);$("akun").innerHTML=SEMUA.map(function(a){return '<div class="akun"><span>'+(a==="Bank"?"🏦 "+esc(namaBank)+" ✎":a)+'</span><b'+(sa[a]<0?' class="neg"':"")+'>'+tanda(sa[a])+'</b></div>'}).join("");
   var tx=buildStruk(ti,to,s,per);$("pv").textContent=tx;$("struk").textContent=tx;pg.textContent="@page{size:"+(W===32?58:80)+"mm auto;margin:2mm}";
   var h="";
   if(to>0){h+="<h2>Pengeluaran per kategori</h2>";
@@ -281,10 +289,10 @@ function render(){
   $("harian").innerHTML=harian(rows);
   $("list").innerHTML=rows.length?rows.map(function(x){
     var d=new Date(x.tgl+"T00:00:00").toLocaleDateString("id-ID",{day:"numeric",month:"short"});
-    return '<div class="item '+x.tipe+'"><div class="dot">'+(x.tipe==="in"?"+":x.tipe==="move"?"⇄":"−")+'</div><div class="m"><b>'+esc(x.tipe==="move"?x.dari+" → "+x.ke:x.kat)+'</b><span>'+d+(x.akun&&x.tipe==="out"?" · "+esc(x.akun):"")+(x.cat?" · "+esc(x.cat):"")+'</span></div><div class="a">'+rp(x.jml)+'</div><button class="x" data-id="'+x.id+'" aria-label="Hapus">×</button></div>'}).join("")
+    return '<div class="item '+x.tipe+'"><div class="dot">'+(x.tipe==="in"?"+":x.tipe==="move"?"⇄":"−")+'</div><div class="m"><b>'+esc(x.tipe==="move"?nm(x.dari)+" → "+nm(x.ke):x.kat)+'</b><span>'+d+(x.akun&&x.tipe==="out"?" · "+esc(nm(x.akun)):"")+(x.cat?" · "+esc(x.cat):"")+'</span></div><div class="a">'+rp(x.jml)+'</div><button class="x" data-id="'+x.id+'" aria-label="Hapus">×</button></div>'}).join("")
     :'<div class="empty">Belum ada catatan bulan ini. Ketuk “+ Catat” untuk menambah pemasukan atau pengeluaran.</div>';
 }
-function opsi(l){return l.map(function(c){return "<option>"+c+"</option>"}).join("")}
+function opsi(l){return l.map(function(c){return '<option value="'+c+'">'+esc(nm(c))+"</option>"}).join("")}
 function setTipe(t){tipe=t;var m=t==="move";
   $("sIn").className=t==="in"?"on":"";$("sOut").className=t==="out"?"on":"";$("sMove").className=m?"on":"";
   $("boxKat").hidden=m;$("lDari").hidden=$("dari").hidden=t==="in";$("boxKe").hidden=!m;
@@ -400,6 +408,29 @@ $("saldo").onclick=function(){
   data.push({id:Date.now(),tipe:"move",jml:Math.abs(selisih),tgl:hari.slice(0,7)===k?hari:k+"-01",cat:"Penyesuaian saldo",
     dari:selisih>0?"Koreksi":"Bank",ke:selisih>0?"Bank":"Koreksi"});
   simpan();render()};
+$("akun").onclick=function(e){
+  var b=e.target.closest(".akun");if(!b||b!==$("akun").firstElementChild)return;
+  var v=prompt("Nama bank:",namaBank);if(!v||!v.trim())return;
+  namaBank=v.trim().slice(0,18);try{localStorage.setItem(NB,namaBank)}catch(e){}render()};
+$("ekspor").onclick=function(){
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([JSON.stringify({aplikasi:"keuangan",namaBank:namaBank,data:data})],{type:"application/json"}));
+  a.download="cadangan-keuangan-"+new Date().toLocaleDateString("sv")+".json";
+  document.body.appendChild(a);a.click();a.remove()};
+$("impor").onclick=function(){$("berkas").click()};
+$("berkas").onchange=function(){
+  var f=this.files[0];this.value="";if(!f)return;
+  var rd=new FileReader();
+  rd.onload=function(){var o;
+    try{o=JSON.parse(rd.result);
+      if(o.aplikasi!=="keuangan"||!Array.isArray(o.data))throw 0;
+      o.data.forEach(function(x){if(["in","out","move"].indexOf(x.tipe)<0||!isFinite(x.jml)||!isFinite(x.id)||!/^\d{4}-\d\d-\d\d$/.test(x.tgl))throw 0})}
+    catch(e){alert("File cadangan tidak valid.");return}
+    if(!confirm("Ganti "+data.length+" catatan di HP ini dengan "+o.data.length+" catatan dari file?"))return;
+    data=o.data;
+    if(typeof o.namaBank==="string"){namaBank=o.namaBank.slice(0,18);try{localStorage.setItem(NB,namaBank)}catch(e){}}
+    simpan();render()};
+  rd.readAsText(f)};
 </script>
 </body>
 </html>
