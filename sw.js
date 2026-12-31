@@ -1,4 +1,4 @@
-var C="keuangan-v33",F=["./","index.html","manifest.webmanifest","logo-192.png","logo-512.png"];
+var C="keuangan-v34",F=["./","index.html","manifest.webmanifest","7anbike-192.png","7anbike-512.png"];
 self.addEventListener("install",function(e){e.waitUntil(caches.open(C).then(function(c){return c.addAll(F.map(function(u){return new Request(u,{cache:"reload"})}))}));self.skipWaiting()});
 self.addEventListener("activate",function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.filter(function(x){return x!==C}).map(function(x){return caches.delete(x)}))}).then(function(){return self.clients.claim()}))});
 // Ambil dari internet dulu; pakai simpanan hanya saat offline
