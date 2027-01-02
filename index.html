@@ -41,7 +41,8 @@ h2{font-size:15px;font-weight:700;margin:24px 0 10px}
 .item.in .dot{background:var(--inbg);color:var(--in)}.item.out .dot{background:var(--outbg);color:var(--out)}
 .item .m{flex:1;min-width:0}
 .item .m b{display:block;font-weight:600}
-.item .m span{color:var(--mut);font-size:12px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .m span{color:var(--mut);font-size:12px;display:block;line-height:1.45;overflow-wrap:anywhere}
+.item .m em{display:block;font-style:normal;color:inherit}
 .item .a{font-weight:700;white-space:nowrap}
 .item.in .a{color:var(--in)}.item.out .a{color:var(--out)}
 .day{background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px}
@@ -289,7 +290,7 @@ function render(){
   $("harian").innerHTML=harian(rows);
   $("list").innerHTML=rows.length?rows.map(function(x){
     var d=new Date(x.tgl+"T00:00:00").toLocaleDateString("id-ID",{day:"numeric",month:"short"});
-    return '<div class="item '+x.tipe+'"><div class="dot">'+(x.tipe==="in"?"+":x.tipe==="move"?"⇄":"−")+'</div><div class="m"><b>'+esc(x.tipe==="move"?nm(x.dari)+" → "+nm(x.ke):x.kat)+'</b><span>'+d+(x.akun&&x.tipe==="out"?" · "+esc(nm(x.akun)):"")+(x.cat?" · "+esc(x.cat):"")+'</span></div><div class="a">'+rp(x.jml)+'</div><button class="x" data-id="'+x.id+'" aria-label="Hapus">×</button></div>'}).join("")
+    return '<div class="item '+x.tipe+'"><div class="dot">'+(x.tipe==="in"?"+":x.tipe==="move"?"⇄":"−")+'</div><div class="m"><b>'+esc(x.tipe==="move"?nm(x.dari)+" → "+nm(x.ke):x.kat)+'</b><span>'+d+(x.akun&&x.tipe==="out"?" · "+esc(nm(x.akun)):"")+(x.cat?"<em>"+esc(x.cat)+"</em>":"")+'</span></div><div class="a">'+rp(x.jml)+'</div><button class="x" data-id="'+x.id+'" aria-label="Hapus">×</button></div>'}).join("")
     :'<div class="empty">Belum ada catatan bulan ini. Ketuk “+ Catat” untuk menambah pemasukan atau pengeluaran.</div>';
 }
 function opsi(l){return l.map(function(c){return '<option value="'+c+'">'+esc(nm(c))+"</option>"}).join("")}
